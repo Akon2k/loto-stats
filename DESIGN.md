@@ -1,6 +1,6 @@
 ---
 name: Loto Stats
-description: Observatorio nocturno de probabilidad — los 41 números como un cielo que se mide, no como un tablero de pronósticos.
+description: Observatorio de probabilidad del Loto de Chile — los 41 números como un cielo que se mide, no como un tablero de pronósticos. Dos luces, un mismo atlas: noche de observación y día de papel.
 colors:
   bg: "#060B16"
   bg-2: "#080F1D"
@@ -11,11 +11,28 @@ colors:
   chalk: "#E9EEF7"
   chalk-dim: "#B9C6D8"
   muted: "#8FA0B7"
+  data-neutral: "#B9C6D8"
   hot: "#F0A35E"
   cool: "#7E9EC4"
   cold: "#4F6C94"
   red: "#FF5A4E"
   gold: "#E9B85C"
+light:
+  bg: "#F4F1E9"
+  bg-2: "#EAE6DB"
+  panel: "#FCFBF7"
+  panel-2: "#F0EDE3"
+  rule: "#D9D3C4"
+  rule-soft: "rgba(21,26,34,0.10)"
+  chalk: "#151A22"
+  chalk-dim: "#3C4552"
+  muted: "#5C6673"
+  data-neutral: "#7F8894"
+  hot: "#A34A09"
+  cool: "#2F608F"
+  cold: "#7C90A8"
+  red: "#BE3226"
+  gold: "#8A5A0D"
 typography:
   display:
     fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
@@ -76,12 +93,14 @@ Un observatorio de probabilidad, no una hoja de pronósticos. La página trata l
 
 ## Paleta
 
-- **Fondo tinta `#060B16`**: sala de observación con poca luz. Los paneles suben un escalón (`#0B1424`) y las hairlines (`#1E2C44`) separan sin decorar.
-- **Marfil `#E9EEF7`**: dato principal y bolas. El texto secundario es `#B9C6D8`; el terciario, `#8FA0B7`.
-- **Ámbar `#F0A35E`**: números por sobre el esperado.
-- **Azul `#7E9EC4`**: números bajo el esperado.
-- **Rojo linterna `#FF5A4E`**: selección, foco, errores y la barra del último sorteo. No se usa como color de dato genérico.
-- **Oro `#E9B85C`**: anotaciones, línea de esperado, cifras de probabilidad. El color nunca es la única señal: todo dato tiene su valor escrito en tabla o etiqueta.
+Dos luces sobre el mismo atlas. La noche es la identidad; el día es la misma sala con la luz encendida. El tema sigue la preferencia del sistema, se cambia con el interruptor de la barra superior y se recuerda en `localStorage`; `?theme=light` o `?theme=dark` lo fuerza para compartir una vista.
+
+- **Noche (por defecto).** Fondo tinta `#060B16`: sala de observación con poca luz. Los paneles suben un escalón (`#0B1424`) y las hairlines (`#1E2C44`) separan sin decorar. Marfil `#E9EEF7` para dato principal y bolas; secundario `#B9C6D8`; terciario `#8FA0B7`.
+- **Día.** Papel marfil `#F4F1E9`; paneles `#FCFBF7` y `#F0EDE3`; hairlines `#D9D3C4`; tinta `#151A22` como dato principal. No es la noche invertida: los colores de dato se oscurecen para conservar contraste sobre papel (ámbar `#A34A09`, azul `#2F608F`, rojo `#BE3226`, oro `#8A5A0D`).
+- **Ámbar**: números por sobre el esperado. **Azul**: números bajo el esperado. **Gris `#B9C6D8` / `#7F8894`**: dentro de lo esperado; es el color que debe retroceder, nunca el que más pesa.
+- **Rojo linterna `#FF5A4E` / `#BE3226`**: selección, foco, errores y la barra del último sorteo. No se usa como color de dato genérico.
+- **Oro**: anotaciones, línea de esperado, cifras de probabilidad. El color nunca es la única señal: todo dato tiene su valor escrito en tabla o etiqueta.
+- Las bolas son marfil con tinta en la noche y papel con borde hairline en el día; el comodín siempre es un círculo hueco con borde punteado rojo.
 
 ## Tipografía
 
@@ -109,20 +128,21 @@ Un observatorio de probabilidad, no una hoja de pronósticos. La página trata l
 
 ## Componentes
 
-- **Bola:** círculo marfil de 46 px (64 px en el hero, 40 px en móvil); mono 600; el comodín es un círculo hueco con borde punteado rojo y etiqueta.
+- **Bola:** círculo marfil de 46 px (64 px en el hero, 38 px en móvil); mono 600; el comodín es un círculo hueco con borde punteado rojo y etiqueta.
 - **Panel:** fondo panel, borde 1 px, radio 2 px. El header lleva título y subtítulo; el cuerpo puede ser tabla, gráfico o prosa.
-- **Botón primario:** rojo linterna con texto tinta. **Ghost:** borde hairline, texto marfil atenuado. Altura mínima 38 px; en móvil, 44 px.
+- **Botón primario:** rojo linterna con texto tinta (en el día, rojo profundo con texto papel). **Ghost:** borde hairline, texto marfil atenuado. Altura mínima 38 px; en móvil, 44 px.
+- **Interruptor de tema:** cuadrado de 38 px (44 px en móvil) con borde hairline, a la derecha del selector de rango; muestra el sol en la noche y la luna en el día, es decir, el destino del cambio.
 - **Chip de exclusión:** 31 px, borde hairline; activo en rojo con tachado.
 - **Tabla:** cabecera sticky en mono 9 px, filas hairline, hover tenue, primera columna a la izquierda y cifras a la derecha.
 - **Etiqueta mono:** 9,5 px, mayúsculas, tracking 0.12em, color muted.
-- **Toast:** marfil sobre tinta, aparece abajo al copiar.
+- **Toast:** marfil sobre tinta; en el día, tinta sobre papel. Aparece abajo al copiar.
 
 ## Movimiento
 
 - Una sola entrada orquestada: el hero y el mapa suben 8 px con ease-out exponencial (480 ms), el mapa 60 ms después.
 - Las líneas de constelación se dibujan con `stroke-dashoffset` (700 ms) al seleccionar.
 - Hover y foco: 140–180 ms. Nada de animaciones infinitas ni de movimiento que oculte datos.
-- `prefers-reduced-motion` desactiva entrada, dibujo y transiciones.
+- `prefers-reduced-motion` desactiva entrada, dibujo, retardo de entrada y transiciones.
 
 ## Accesibilidad
 
@@ -132,6 +152,7 @@ Un observatorio de probabilidad, no una hoja de pronósticos. La página trata l
 - El mapa usa `role="group"` para no ocultar sus botones al árbol de accesibilidad.
 - Las bolas y los estados no dependen solo del color: hay valores, etiquetas y texto.
 - Navegación por hash con `aria-current="page"`; `main` recibe foco al cambiar de vista; el toast es `aria-live`.
+- El interruptor de tema es un `button` con `aria-pressed` y nombre fijo “Tema claro”; el `title` describe el destino del cambio. `color-scheme` y `theme-color` acompañan al tema activo.
 - Responsive 375/768/1024/1440; controles de 44×44 px en táctil; sin scroll horizontal de página.
 
 ## Voz
@@ -142,6 +163,7 @@ Español de Chile, directo y analítico. Se dice “probabilidad”, no “suert
 
 - Tablero de casino, números “calientes” con llamas, promesas de premio.
 - Fondo negro con neón y glow; gradientes decorativos; cristal.
+- Invertir la noche para fabricar el día: el tema claro es papel con tinta propia, no `filter: invert`.
 - Tarjetas dentro de tarjetas; kickers sobre titulares.
 - Gráficos que sugieren una tendencia donde solo hay ruido.
 - Ocultar la tabla o el valor exacto detrás del color.

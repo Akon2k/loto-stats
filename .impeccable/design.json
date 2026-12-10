@@ -1,7 +1,15 @@
 {
   "name": "Loto Stats",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mode": "operate",
+  "description": "Dashboard del Loto de Chile con dos temas: noche de observación y día de papel.",
+  "themes": {
+    "default": "system",
+    "storageKey": "loto-theme",
+    "attribute": "data-theme",
+    "values": ["dark", "light"],
+    "urlOverride": "?theme=light|dark"
+  },
   "colors": {
     "bg": "#060B16",
     "bg2": "#080F1D",
@@ -11,11 +19,34 @@
     "chalk": "#E9EEF7",
     "chalkDim": "#B9C6D8",
     "muted": "#8FA0B7",
+    "dataNeutral": "#B9C6D8",
     "hot": "#F0A35E",
     "cool": "#7E9EC4",
     "cold": "#4F6C94",
     "red": "#FF5A4E",
-    "gold": "#E9B85C"
+    "gold": "#E9B85C",
+    "ballBg": "#E9EEF7",
+    "ballInk": "#060B16",
+    "onAccent": "#060B16"
+  },
+  "lightColors": {
+    "bg": "#F4F1E9",
+    "bg2": "#EAE6DB",
+    "panel": "#FCFBF7",
+    "panel2": "#F0EDE3",
+    "rule": "#D9D3C4",
+    "chalk": "#151A22",
+    "chalkDim": "#3C4552",
+    "muted": "#5C6673",
+    "dataNeutral": "#7F8894",
+    "hot": "#A34A09",
+    "cool": "#2F608F",
+    "cold": "#7C90A8",
+    "red": "#BE3226",
+    "gold": "#8A5A0D",
+    "ballBg": "#FCFBF7",
+    "ballInk": "#151A22",
+    "onAccent": "#FDFAF2"
   },
   "typography": {
     "display": { "family": "Archivo", "weights": [400, 500, 600, 700] },
@@ -26,9 +57,10 @@
   "spacing": { "xxs": "4px", "xs": "6px", "sm": "9px", "md": "12px", "lg": "16px", "xl": "20px", "xxl": "28px" },
   "components": {
     "panel": { "background": "#0B1424", "border": "1px solid #1E2C44", "radius": "2px" },
-    "ball": { "size": "46px", "background": "#E9EEF7", "color": "#060B16" },
+    "ball": { "size": "46px", "background": "#E9EEF7", "color": "#060B16", "mobileSize": "38px" },
     "primary": { "background": "#FF5A4E", "color": "#060B16" },
-    "ghost": { "border": "1px solid #1E2C44", "color": "#B9C6D8" }
+    "ghost": { "border": "1px solid #1E2C44", "color": "#B9C6D8" },
+    "themeToggle": { "size": "38px", "mobileSize": "44px", "ariaPressed": true }
   },
   "motion": {
     "enter": "480ms cubic-bezier(0.16,1,0.3,1)",

@@ -11,7 +11,7 @@
   var META = window.LOTO_META || {};
 
   var VIEWS = {
-    resumen: { title: "Resumen", sub: "El último sorteo, el pulso del historial y una combinación con su razonamiento." },
+    resumen: { title: "Resumen", sub: "El último sorteo del Loto de Chile, el pulso del historial y una combinación con su razonamiento." },
     frecuencias: { title: "Frecuencias", sub: "Cuántas veces salió cada número frente a lo que el azar explica." },
     atrasos: { title: "Atrasos", sub: "Sorteos desde la última aparición, con su media y su máximo." },
     pares: { title: "Pares", sub: "Qué números aparecen juntos más de lo que el azar justifica." },
@@ -168,7 +168,7 @@
           '<div class="panel-top">' +
             '<div>' +
               '<h2 id="latest-title" class="draw-title">#' + last.n + ' <span class="draw-date">' + date(last.d) + '</span></h2>' +
-              '<p class="panel-sub">Último sorteo publicado</p>' +
+              '<p class="panel-sub">Último sorteo publicado del Loto de Chile</p>' +
             '</div>' +
             '<div class="next-draw">' +
               '<p class="mono-label">Próximo sorteo</p>' +
@@ -296,7 +296,7 @@
         '<div class="panel-head">' +
           '<div><h2>Observado frente a esperado</h2>' +
           '<p class="panel-sub">' + fmt(freq.totalDraws) + ' sorteos · ' + fmt(freq.totalBalls) + ' bolas extraídas · esperado por número: ' + freq.expected.toFixed(1).replace(".", ",") + '</p>' +
-          '<p class="chart-legend"><span><i class="dot dot-hot"></i>sobre el esperado</span><span><i class="dot dot-cold"></i>bajo el esperado</span><span><i class="dot dot-neutral"></i>dentro de lo esperado</span></p></div>' +
+          '<p class="chart-legend"><span><i class="dot dot-hot"></i>sobre el esperado</span><span><i class="dot dot-cold"></i>bajo el esperado</span><span><i class="dot dot-neutral"></i>dentro de lo esperado</span><span><i class="swatch-expected"></i>esperado ' + freq.expected.toFixed(1).replace(".", ",") + '</span></p></div>' +
           '<div class="stat-inline"><strong>' + chi.chi.toFixed(1).replace(".", ",") + '</strong><span>χ² · 40 gl</span></div>' +
         '</div>' +
         '<div class="chart-wrap">' + C.frequencyBars(freq, state.selected) + '</div>' +
@@ -859,10 +859,38 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Tema                                                                */
+  /* ------------------------------------------------------------------ */
+
+  var THEME_KEY = "loto-theme";
+  var THEME_COLOR = { dark: "#060B16", light: "#F4F1E9" };
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    syncThemeButton();
+    var meta = $("#meta-theme-color");
+    if (meta) meta.setAttribute("content", THEME_COLOR[theme]);
+  }
+
+  function syncThemeButton() {
+    var btn = $("#theme-toggle");
+    if (!btn) return;
+    var light = currentTheme() === "light";
+    btn.setAttribute("aria-pressed", light ? "true" : "false");
+    btn.title = light ? "Activar tema oscuro" : "Activar tema claro";
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Arranque                                                            */
   /* ------------------------------------------------------------------ */
 
   function boot() {
+    syncThemeButton();
     if (!DATA.length) {
       $("#main").innerHTML = emptyState();
       return;
@@ -883,6 +911,13 @@
       var v = (location.hash || "").replace("#", "");
       if (VIEWS[v] && v !== state.view) setView(v, false);
     });
+
+    var themeBtn = $("#theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", function () {
+        applyTheme(currentTheme() === "light" ? "dark" : "light");
+      });
+    }
 
     setInterval(updateCountdown, 1000);
     updateCountdown();

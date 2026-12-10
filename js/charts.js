@@ -23,7 +23,7 @@ var LotoCharts = (function () {
   function colorForZ(z) {
     if (z >= 0.4) return "var(--hot)";
     if (z <= -0.4) return "var(--cool)";
-    return "var(--chalk-dim)";
+    return "var(--data-neutral)";
   }
 
   /* ------------------------------------------------------------------ */
@@ -54,7 +54,6 @@ var LotoCharts = (function () {
     // Línea de esperado
     var ey = y(freq.expected);
     parts.push('<line x1="' + padL + '" y1="' + ey.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ey.toFixed(1) + '" class="expected-line"/>');
-    parts.push('<text x="' + (W - padR) + '" y="' + (ey - 5).toFixed(1) + '" class="axis expected-label" text-anchor="end">esperado ' + freq.expected.toFixed(1).replace(".", ",") + "</text>");
 
     freq.list.forEach(function (x, i) {
       var bx = padL + i * step + (step - barW) / 2;
@@ -175,7 +174,8 @@ var LotoCharts = (function () {
     parts.push('<text x="' + (meanX + 6).toFixed(1) + '" y="' + (padT + 12) + '" class="axis expected-label">media ' + shape.sumStats.mean.toFixed(1).replace(".", ",") + "</text>");
     [21, 63, 105, 147, 189, 231].forEach(function (v) {
       var x = padL + ((v - min) / (max - min)) * innerW;
-      parts.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" class="axis" text-anchor="middle">' + v + "</text>");
+      var anchor = v === min ? "start" : v === max ? "end" : "middle";
+      parts.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" class="axis" text-anchor="' + anchor + '">' + v + "</text>");
     });
     parts.push("</svg>");
     return parts.join("");

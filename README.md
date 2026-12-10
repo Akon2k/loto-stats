@@ -1,6 +1,6 @@
 # Loto Stats
 
-Dashboard de estadísticas y probabilidades del **Loto chileno** (6 de 41 + comodín), construido sobre los resultados oficiales de [polla.cl](https://www.polla.cl/es/view/resultados) desde el sorteo **#3803 (enero 2016)**.
+Dashboard de estadísticas y probabilidades del **Loto de Chile** (6 de 41 + comodín, Polla Chilena de Beneficencia), construido sobre los resultados oficiales de [polla.cl](https://www.polla.cl/es/view/resultados) desde el sorteo **#3803 (enero 2016)**.
 
 **En línea:** https://loto.kamus.site
 
@@ -16,6 +16,7 @@ No predice. Mide, compara contra el azar y explica cada número.
 - **Historial**: búsqueda por número, sorteo o fecha.
 - **Generador**: combinaciones con cobertura, balance y penalización de patrones populares; muestra las odds reales y un backtest honesto.
 - **Probabilidades**: tabla exacta por categoría, con y sin comodín.
+- **Tema claro y oscuro**: sigue la preferencia del sistema, se cambia con el interruptor de la barra superior y se recuerda en el navegador. `?theme=light` o `?theme=dark` fuerza uno para compartir una vista.
 
 ## Datos
 
