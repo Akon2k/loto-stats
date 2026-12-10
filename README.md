@@ -2,6 +2,8 @@
 
 Dashboard de estadísticas y probabilidades del **Loto chileno** (6 de 41 + comodín), construido sobre los resultados oficiales de [polla.cl](https://www.polla.cl/es/view/resultados) desde el sorteo **#3803 (enero 2016)**.
 
+**En línea:** https://loto.kamus.site
+
 No predice. Mide, compara contra el azar y explica cada número.
 
 ## Qué incluye

@@ -2,6 +2,11 @@ name = "loto-stats"
 main = "_worker.js"
 compatibility_date = "2026-01-01"
 
+# Dominio propio; requiere que kamus.site esté en la misma cuenta de Cloudflare.
+routes = [
+  { pattern = "loto.kamus.site", custom_domain = true }
+]
+
 # Sirve el sitio estático y deja que el Worker atienda /api/health
 [assets]
 directory = "."

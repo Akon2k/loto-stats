@@ -1,4 +1,6 @@
 .git
+.gitignore
+.wrangler
 .github
 .impeccable
 tests

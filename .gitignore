@@ -1,5 +1,6 @@
 node_modules/
 data/cache/
+.wrangler/
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/review/
