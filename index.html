@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Loto Stats — probabilidades y estadísticas del Loto chileno</title>
+  <meta name="description" content="Historial oficial del Loto chileno desde 2016: frecuencias, atrasos, pares, forma del sorteo, probabilidades exactas y un generador que explica su cobertura. Sin promesas de predicción.">
+  <meta name="theme-color" content="#060B16">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-resumen" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+      <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+      <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+    </symbol>
+    <symbol id="i-frecuencias" viewBox="0 0 24 24">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+    </symbol>
+    <symbol id="i-atrasos" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </symbol>
+    <symbol id="i-pares" viewBox="0 0 24 24">
+      <circle cx="8" cy="12" r="4.5"></circle>
+      <circle cx="16" cy="12" r="4.5"></circle>
+      <path d="M12 12h0"></path>
+    </symbol>
+    <symbol id="i-forma" viewBox="0 0 24 24">
+      <path d="M3 19c3.5 0 4-13 8-13s4.5 13 10 13"></path>
+      <path d="M3 19h18"></path>
+    </symbol>
+    <symbol id="i-historial" viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h16M4 18h10"></path>
+      <circle cx="20" cy="18" r="2"></circle>
+    </symbol>
+    <symbol id="i-generador" viewBox="0 0 24 24">
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+      <circle cx="12" cy="12" r="4.5"></circle>
+      <path d="M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path>
+    </symbol>
+    <symbol id="i-probabilidades" viewBox="0 0 24 24">
+      <path d="M19 5L5 19"></path>
+      <circle cx="7" cy="7" r="2.5"></circle>
+      <circle cx="17" cy="17" r="2.5"></circle>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="rail">
+      <a class="brand" href="#resumen" aria-label="Loto Stats, ir al resumen">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="8" cy="26" r="2.2"></circle>
+          <circle cx="16" cy="12" r="2.8"></circle>
+          <circle cx="27" cy="18" r="2"></circle>
+          <circle cx="33" cy="8" r="1.6"></circle>
+          <circle cx="31" cy="31" r="2.4"></circle>
+          <path d="M8 26L16 12L27 18L33 8M27 18L31 31"></path>
+        </svg>
+        <span class="brand-text">LOTO<span>STATS</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Vistas del análisis">
+        <a class="nav-item" href="#resumen" data-view="resumen"><svg aria-hidden="true"><use href="#i-resumen"></use></svg><span>Resumen</span></a>
+        <a class="nav-item" href="#frecuencias" data-view="frecuencias"><svg aria-hidden="true"><use href="#i-frecuencias"></use></svg><span>Frecuencias</span></a>
+        <a class="nav-item" href="#atrasos" data-view="atrasos"><svg aria-hidden="true"><use href="#i-atrasos"></use></svg><span>Atrasos</span></a>
+        <a class="nav-item" href="#pares" data-view="pares"><svg aria-hidden="true"><use href="#i-pares"></use></svg><span>Pares</span></a>
+        <a class="nav-item" href="#forma" data-view="forma"><svg aria-hidden="true"><use href="#i-forma"></use></svg><span>Forma</span></a>
+        <a class="nav-item" href="#historial" data-view="historial"><svg aria-hidden="true"><use href="#i-historial"></use></svg><span>Historial</span></a>
+        <a class="nav-item" href="#generador" data-view="generador"><svg aria-hidden="true"><use href="#i-generador"></use></svg><span>Generador</span></a>
+        <a class="nav-item" href="#probabilidades" data-view="probabilidades"><svg aria-hidden="true"><use href="#i-probabilidades"></use></svg><span>Cuentas</span></a>
+      </nav>
+
+      <div class="rail-foot">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="meta-updated">Cargando…</span>
+        <span class="age-badge">+18</span>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="view-title">Resumen</h1>
+          <p id="view-sub">El último sorteo, el pulso del historial y una combinación con su razonamiento.</p>
+        </div>
+        <div class="topbar-tools">
+          <label class="range-field">
+            <span class="mono-label">Rango</span>
+            <select id="range-select">
+              <option value="all">Todo el historial</option>
+              <option value="500">Últimos 500</option>
+              <option value="200">Últimos 200</option>
+              <option value="100">Últimos 100</option>
+              <option value="50">Últimos 50</option>
+            </select>
+          </label>
+          <p class="source" id="meta-source">Datos oficiales</p>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1"></main>
+
+      <footer class="site-foot">
+        <p><strong>Loto Stats</strong> · Datos oficiales de <a href="https://www.polla.cl/es/view/resultados" rel="noopener" target="_blank">polla.cl</a> desde el sorteo #3803 (2016). Sitio independiente, sin vínculo con Polla Chilena de Beneficencia. · <a href="https://github.com/Akon2k/loto-stats" rel="noopener" target="_blank">Código</a></p>
+        <p>Los sorteos son independientes: ninguna combinación tiene más probabilidad que otra. +18. Juega responsablemente.</p>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">Este análisis necesita JavaScript para calcular frecuencias, atrasos y probabilidades en tu navegador.</p>
+  </noscript>
+
+  <script src="data/draws.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "Loto Stats",
+  "version": "1.0.0",
+  "mode": "operate",
+  "colors": {
+    "bg": "#060B16",
+    "bg2": "#080F1D",
+    "panel": "#0B1424",
+    "panel2": "#0E192B",
+    "rule": "#1E2C44",
+    "chalk": "#E9EEF7",
+    "chalkDim": "#B9C6D8",
+    "muted": "#8FA0B7",
+    "hot": "#F0A35E",
+    "cool": "#7E9EC4",
+    "cold": "#4F6C94",
+    "red": "#FF5A4E",
+    "gold": "#E9B85C"
+  },
+  "typography": {
+    "display": { "family": "Archivo", "weights": [400, 500, 600, 700] },
+    "body": { "family": "Archivo", "size": "15px", "lineHeight": 1.5 },
+    "mono": { "family": "Azeret Mono", "weights": [400, 500, 600], "size": "10px" }
+  },
+  "radius": { "base": "2px", "round": "50%" },
+  "spacing": { "xxs": "4px", "xs": "6px", "sm": "9px", "md": "12px", "lg": "16px", "xl": "20px", "xxl": "28px" },
+  "components": {
+    "panel": { "background": "#0B1424", "border": "1px solid #1E2C44", "radius": "2px" },
+    "ball": { "size": "46px", "background": "#E9EEF7", "color": "#060B16" },
+    "primary": { "background": "#FF5A4E", "color": "#060B16" },
+    "ghost": { "border": "1px solid #1E2C44", "color": "#B9C6D8" }
+  },
+  "motion": {
+    "enter": "480ms cubic-bezier(0.16,1,0.3,1)",
+    "hover": "160ms ease",
+    "constellation": "700ms ease-out",
+    "reducedMotion": true
+  },
+  "accessibility": {
+    "contrast": ">=4.5:1",
+    "focusVisible": "2px solid #FF5A4E",
+    "minTarget": "44px",
+    "breakpoints": [375, 768, 1024, 1440]
+  }
+}

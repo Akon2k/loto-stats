@@ -1,0 +1,46 @@
+name: Actualizar datos del Loto
+
+on:
+  schedule:
+    # Cada 2 horas (UTC). Cubre los sorteos de mar/jue/dom 21:00 Chile.
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-loto-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Descargar sorteos nuevos
+        run: python scripts/fetch_data.py
+
+      - name: Verificar sintaxis del archivo generado
+        run: node --check data/draws.js
+
+      - name: Confirmar y subir si hay sorteos nuevos
+        run: |
+          if git diff --quiet -- data/draws.js data/draws.json; then
+            echo "Sin sorteos nuevos; nada que confirmar."
+            exit 0
+          fi
+          git config user.name "loto-stats-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/draws.js data/draws.json
+          git commit -m "chore(data): actualizar sorteos"
+          git push

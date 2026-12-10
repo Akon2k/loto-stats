@@ -1,0 +1,9 @@
+name = "loto-stats"
+main = "_worker.js"
+compatibility_date = "2026-01-01"
+
+# Sirve el sitio estático y deja que el Worker atienda /api/health
+[assets]
+directory = "."
+binding = "ASSETS"
+not_found_handling = "404-page"

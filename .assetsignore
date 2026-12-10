@@ -1,0 +1,14 @@
+.git
+.github
+.impeccable
+tests
+scripts
+data/cache
+*.md
+update.bat
+wrangler.toml
+package.json
+LICENSE
+_worker.js
+_headers
+.assetsignore
