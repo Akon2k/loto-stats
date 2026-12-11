@@ -2,8 +2,8 @@ name: Actualizar datos del Loto
 
 on:
   schedule:
-    # Cada 2 horas (UTC). Cubre los sorteos de mar/jue/dom 21:00 Chile.
-    - cron: "0 */2 * * *"
+    # Cada 20 minutos (UTC). Cubre los sorteos de mar/jue/dom 21:00 Chile.
+    - cron: "*/20 * * * *"
   workflow_dispatch:
 
 permissions:

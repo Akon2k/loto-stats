@@ -44,6 +44,15 @@ window.LOTO_DATA = [
 
 `x` son los 6 números principales; `c` es el comodín.
 
+### Actualización
+
+Hay dos vías independientes, para que el sitio no quede atrasado si una falla:
+
+1. **GitHub Actions** (`.github/workflows/update-data.yml`) corre cada 20 minutos, ejecuta el scraper y hace commit de `data/draws.*` cuando hay sorteos nuevos. Es la fuente del historial versionado.
+2. **Worker de Cloudflare** (`_worker.js`): un cron cada 15 minutos consulta la misma API y guarda en KV los sorteos posteriores al último de `data/draws.js`. El navegador pide `/api/tail` al cargar y fusiona lo que falte antes de pintar. Si KV está vacío o falla, la página usa el archivo tal cual.
+
+`/api/health` responde `{"ok":true}` y `/api/tail` devuelve `{updated, draws}` con la cola (vacía si el archivo ya está al día).
+
 ## Uso local
 
 ```bash

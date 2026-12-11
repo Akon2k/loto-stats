@@ -7,7 +7,16 @@ routes = [
   { pattern = "loto.kamus.site", custom_domain = true }
 ]
 
-# Sirve el sitio estático y deja que el Worker atienda /api/health
+# Cola de sorteos recién publicados (respaldo del cron de GitHub).
+[[kv_namespaces]]
+binding = "DRAWS"
+id = "41c6d4c71d4d40ed894bfb2480eca146"
+
+# Consulta la API oficial cada 15 minutos y guarda lo nuevo en KV.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Sirve el sitio estático y deja que el Worker atienda /api/*
 [assets]
 directory = "."
 binding = "ASSETS"

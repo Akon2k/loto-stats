@@ -886,6 +886,37 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Cola de respaldo (Worker)                                           */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Fusiona los sorteos que el Worker guardó en KV cuando GitHub Actions
+   * todavía no ha actualizado data/draws.js. Si el archivo ya los trae,
+   * no se duplica nada.
+   */
+  function mergeTail(payload) {
+    var tail = payload && payload.draws;
+    if (!tail || !tail.length || !DATA.length) return;
+    var seen = {};
+    DATA.forEach(function (d) { seen[d.n] = 1; });
+    var added = 0;
+    tail.forEach(function (d) {
+      if (!d || !d.n || seen[d.n]) return;
+      if (!Array.isArray(d.x) || d.x.length !== 6) return;
+      DATA.push({ n: d.n, d: d.d, x: d.x, c: d.c == null ? null : d.c });
+      seen[d.n] = 1;
+      added++;
+    });
+    if (!added) return;
+    DATA.sort(function (a, b) { return a.n - b.n; });
+    var last = DATA[DATA.length - 1];
+    META.total = DATA.length;
+    META.last_draw = last.n;
+    META.last_date = last.d;
+    if (payload.updated) META.fetched_at = payload.updated;
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Arranque                                                            */
   /* ------------------------------------------------------------------ */
 
@@ -923,9 +954,29 @@
     updateCountdown();
   }
 
+  function start() {
+    var launched = false;
+    function go() {
+      if (launched) return;
+      launched = true;
+      boot();
+    }
+
+    var timer = setTimeout(go, 1500);
+    if (!window.fetch) {
+      go();
+      return;
+    }
+    fetch("/api/tail")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (payload) { mergeTail(payload); })
+      .catch(function () {})
+      .then(function () { clearTimeout(timer); go(); });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
+    document.addEventListener("DOMContentLoaded", start);
   } else {
-    boot();
+    start();
   }
 })();
