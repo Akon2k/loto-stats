@@ -39,6 +39,24 @@ const dateFmt = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+/** Montos de las 8 categorías del Loto: [ganadores, premio, acumulado?]. */
+export function parsePrizes(payload) {
+  const prizes = payload?.prizes || [];
+  const byCat = {};
+  for (const item of prizes) {
+    const cid = item?.id?.categoryCd;
+    if (!Number.isInteger(cid) || cid < 1 || cid > 8) continue;
+    const winners = Number(item.winners) || 0;
+    const divident = Number(item.divident) || 0;
+    const jackpot = Number(item.jackpot) || 0;
+    byCat[cid] = jackpot > 0 ? [winners, divident, jackpot] : [winners, divident];
+  }
+  if (Object.keys(byCat).length < 8) return null;
+  const out = [];
+  for (let i = 1; i <= 8; i++) out.push(byCat[i]);
+  return out;
+}
+
 /** Extrae {n,d,x,c} del JSON oficial. Devuelve null si no hay números. */
 export function parseDraw(payload) {
   if (!payload) return null;
@@ -68,7 +86,10 @@ export function parseDraw(payload) {
   const n = Number(payload.drawNumber) || 0;
   if (n <= 0) return null;
 
-  return { n, d: date, x: main.sort((a, b) => a - b), c: comodin };
+  const draw = { n, d: date, x: main.sort((a, b) => a - b), c: comodin };
+  const prizes = parsePrizes(payload);
+  if (prizes) draw.p = prizes;
+  return draw;
 }
 
 async function fetchDraw(n) {

@@ -9,6 +9,7 @@ No predice. Mide, compara contra el azar y explica cada número.
 ## Qué incluye
 
 - **Resumen**: último sorteo, próximo sorteo, mapa de constelaciones de los 41 números y combinación sugerida con su razonamiento.
+- **Premios del sorteo**: ganadores y monto por ganador en las 8 categorías del Loto, con el total repartido.
 - **Frecuencias**: observado vs esperado, desviación en σ y contraste χ² con p-valor.
 - **Atrasos**: sorteos sin salir, atraso medio y máximo.
 - **Pares**: matriz de co-ocurrencia y lift frente al azar.

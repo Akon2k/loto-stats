@@ -41,6 +41,7 @@ Es el único analizador del Loto chileno con historial oficial completo desde 20
 - Forma: suma, par/impar, bajos/altos, decenas, consecutivos.
 - Generador con filtros y explicación por número; muestra las odds reales al lado.
 - Probabilidades exactas: 6/41 = 1 en 4.496.388; premios por categoría con y sin comodín.
+- Premios del último sorteo: ganadores, monto por ganador y total por categoría (8 categorías), tomados de la misma respuesta oficial.
 - Tema claro y oscuro sobre el mismo sistema visual: sigue la preferencia del sistema, se cambia con un interruptor en la barra superior y se recuerda en el navegador (`?theme=light` / `?theme=dark` fuerza uno para compartir).
 - **Restricción dura:** cero dependencias externas en runtime; sin CDN ni Google Fonts. Fuentes e iconos locales.
 - Datos en `data/draws.js` (`window.LOTO_DATA` / `window.LOTO_META`), regenerado por `scripts/fetch_data.py`.

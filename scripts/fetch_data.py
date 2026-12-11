@@ -33,6 +33,7 @@ GAME_ID = "5271"  # LOTO en polla.cl
 FIRST_DRAW = 3803  # primer sorteo con resultados en el sitio oficial
 MAX_DRAWS = 41
 MAIN_COUNT = 6
+PRIZE_CATEGORIES = 8  # Loto: 6, 5+C, 5, 4+C, 4, 3+C, 3, 2+C
 CHILE_TZ = ZoneInfo("America/Santiago")
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +88,34 @@ def post_draw(draw_id, retries=5):
     return None
 
 
+def parse_prizes(payload):
+    """Montos de las 8 categorias del Loto: [ganadores, premio, acumulado?]."""
+    if not payload:
+        return None
+    prizes = payload.get("prizes") or []
+    by_cat = {}
+    for item in prizes:
+        if not isinstance(item, dict):
+            continue
+        cid = (item.get("id") or {}).get("categoryCd")
+        if not isinstance(cid, int) or not (1 <= cid <= PRIZE_CATEGORIES):
+            continue
+        try:
+            winners = int(item.get("winners") or 0)
+            divident = int(item.get("divident") or 0)
+            jackpot = int(item.get("jackpot") or 0)
+        except (TypeError, ValueError):
+            continue
+        entry = [max(0, winners), max(0, divident)]
+        if jackpot > 0:
+            entry.append(jackpot)
+        by_cat[cid] = entry
+
+    if len(by_cat) < PRIZE_CATEGORIES:
+        return None
+    return [by_cat[i] for i in range(1, PRIZE_CATEGORIES + 1)]
+
+
 def parse_draw(payload):
     """Extrae {n,d,x,c} del JSON de la API. Devuelve None si no hay numeros."""
     if not payload:
@@ -121,7 +150,11 @@ def parse_draw(payload):
     if n <= 0:
         return None
 
-    return {"n": n, "d": date, "x": sorted(main), "c": comodin}
+    draw = {"n": n, "d": date, "x": sorted(main), "c": comodin}
+    prizes = parse_prizes(payload)
+    if prizes:
+        draw["p"] = prizes
+    return draw
 
 
 def load_existing():
@@ -218,6 +251,20 @@ def validate(draws):
             problems.append(f"#{n} con comodin invalido")
             break
 
+        p = d.get("p")
+        if p is not None:
+            if not isinstance(p, list) or len(p) != PRIZE_CATEGORIES:
+                problems.append(f"#{n} con premios incompletos")
+                break
+            for entry in p:
+                if (
+                    not isinstance(entry, list)
+                    or len(entry) not in (2, 3)
+                    or any(not isinstance(v, int) or v < 0 for v in entry)
+                ):
+                    problems.append(f"#{n} con premios invalidos")
+                    break
+
     if problems:
         raise ValueError("; ".join(problems))
     return True
@@ -257,9 +304,56 @@ def write_outputs(draws):
     return meta
 
 
+def backfill_prizes(draws):
+    """Completa el campo p (premios) de los sorteos que no lo tengan."""
+    missing = [d for d in draws if "p" not in d]
+    total = len(missing)
+    log(f"Sorteos sin premios: {total}")
+    if not total:
+        return 0
+
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    done = 0
+
+    for d in missing:
+        n = d["n"]
+        cache = CACHE_DIR / f"{n}.json"
+        payload = None
+        if cache.exists():
+            try:
+                payload = json.loads(cache.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                payload = None
+
+        if payload is None:
+            payload = post_draw(n)
+            if payload:
+                try:
+                    cache.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                except OSError:
+                    pass
+            time.sleep(0.28 + random.random() * 0.22)
+
+        prizes = parse_prizes(payload)
+        if prizes:
+            d["p"] = prizes
+            done += 1
+
+        if done and done % 50 == 0:
+            write_outputs(draws)
+            log(f"  {done}/{total} con premios (ultimo #{n})")
+        if done and done % 400 == 0:
+            time.sleep(2)
+
+    write_outputs(draws)
+    log(f"OK: premios agregados a {done} sorteos")
+    return done
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--full", action="store_true", help="backfill desde 3803")
+    ap.add_argument("--prizes", action="store_true", help="completar premios por categoria")
     ap.add_argument("--from", dest="from_n", type=int)
     ap.add_argument("--to", dest="to_n", type=int)
     args = ap.parse_args()
@@ -267,6 +361,14 @@ def main():
     existing = load_existing()
     last = find_last(existing)
     log(f"Datos actuales: {len(existing)} sorteos" + (f", ultimo #{last}" if last else ""))
+
+    if args.prizes:
+        if not existing:
+            log("ERROR: no hay sorteos", file=sys.stderr)
+            return 1
+        if backfill_prizes(existing) == 0 and not any("p" in d for d in existing):
+            return 1
+        return 0
 
     if args.full:
         start = args.from_n or FIRST_DRAW

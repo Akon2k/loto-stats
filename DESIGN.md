@@ -134,6 +134,7 @@ Dos luces sobre el mismo atlas. La noche es la identidad; el día es la misma sa
 - **Interruptor de tema:** cuadrado de 38 px (44 px en móvil) con borde hairline, a la derecha del selector de rango; muestra el sol en la noche y la luna en el día, es decir, el destino del cambio.
 - **Chip de exclusión:** 31 px, borde hairline; activo en rojo con tachado.
 - **Tabla:** cabecera sticky en mono 9 px, filas hairline, hover tenue, primera columna a la izquierda y cifras a la derecha.
+- **Tabla de premios:** cuatro columnas (categoría, ganadores, premio por ganador, total). La fila de 6 aciertos lleva el monto en oro; las categorías sin ganadores muestran “Sin ganadores” y el pozo que acumulan. En móvil se oculta la columna de total y la tabla no se desplaza.
 - **Etiqueta mono:** 9,5 px, mayúsculas, tracking 0.12em, color muted.
 - **Toast:** marfil sobre tinta; en el día, tinta sobre papel. Aparece abajo al copiar.
 

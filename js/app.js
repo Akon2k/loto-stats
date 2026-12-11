@@ -49,6 +49,8 @@
   }
 
   function fmt(n) { return Number(n).toLocaleString("es-CL"); }
+  var CLP = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
+  function money(n) { return CLP.format(Number(n) || 0); }
   function pct(x, d) { return S.formatPct(x, d == null ? 1 : d); }
   function odds(p) { return S.formatOdds(p); }
   function date(iso) { return S.formatDate(iso); }
@@ -59,6 +61,83 @@
 
   function latest() {
     return DATA.length ? DATA[DATA.length - 1] : null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Premios por categoría                                               */
+  /* ------------------------------------------------------------------ */
+
+  // Orden oficial de las 8 categorías del Loto (polla.cl).
+  var PRIZE_CATS = [
+    { name: "Loto", hits: "6 aciertos" },
+    { name: "Súper Quina", hits: "5 aciertos + comodín" },
+    { name: "Quina", hits: "5 aciertos" },
+    { name: "Súper Cuaterna", hits: "4 aciertos + comodín" },
+    { name: "Cuaterna", hits: "4 aciertos" },
+    { name: "Súper Terna", hits: "3 aciertos + comodín" },
+    { name: "Terna", hits: "3 aciertos" },
+    { name: "Súper Dupla", hits: "2 aciertos + comodín" }
+  ];
+
+  function prizePanel(draw) {
+    var p = draw && draw.p;
+    if (!p || p.length < PRIZE_CATS.length) return "";
+
+    var total = 0;
+    var winners = 0;
+    p.forEach(function (e) {
+      var w = e[0] || 0;
+      var d = e[1] || 0;
+      winners += w;
+      total += w * d;
+    });
+
+    var rows = p.slice(0, PRIZE_CATS.length).map(function (e, i) {
+      var cat = PRIZE_CATS[i];
+      var w = e[0] || 0;
+      var d = e[1] || 0;
+      var j = e[2] || 0;
+      var amount;
+      if (w > 0) {
+        amount = '<strong>' + money(d) + '</strong>';
+      } else if (j > 0) {
+        amount = '<span class="prize-none">Sin ganadores</span><span class="prize-extra">Acumula ' + money(j) + '</span>';
+      } else {
+        amount = '<span class="prize-none">Sin ganadores</span>';
+      }
+      return '<tr' + (i === 0 ? ' class="is-top"' : "") + '>' +
+        '<td><span class="prize-name">' + cat.name + '</span><span class="prize-hits">' + cat.hits + '</span></td>' +
+        '<td class="num">' + (w > 0 ? fmt(w) : '<span class="prize-none">0</span>') + '</td>' +
+        '<td class="num prize-amount">' + amount + '</td>' +
+        '<td class="num prize-total">' + (w > 0 ? money(w * d) : '<span class="prize-none">—</span>') + '</td>' +
+      '</tr>';
+    }).join("");
+
+    return '<section class="panel panel-prizes" aria-labelledby="prizes-title">' +
+      '<div class="panel-head">' +
+        '<div>' +
+          '<h2 id="prizes-title">Premios del sorteo #' + draw.n + '</h2>' +
+          '<p class="panel-sub">Montos oficiales por categoría. Cada cifra es por combinación ganadora: el pozo de la categoría se reparte entre sus aciertos.</p>' +
+        '</div>' +
+        '<div class="prize-summary">' +
+          '<span class="mono-label">Repartido en el Loto</span>' +
+          '<strong>' + money(total) + '</strong>' +
+          '<span class="prize-summary-note">' + fmt(winners) + (winners === 1 ? ' combinación ganadora' : ' combinaciones ganadoras') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="table-wrap">' +
+        '<table class="data-table prize-table">' +
+          '<thead><tr>' +
+            '<th scope="col">Categoría</th>' +
+            '<th scope="col">Ganadores</th>' +
+            '<th scope="col">Premio por ganador</th>' +
+            '<th scope="col">Total de la categoría</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<p class="prizes-note">Cifras en pesos chilenos según la publicación oficial de Polla Chilena de Beneficencia. Si una categoría queda sin ganadores, su pozo acumula para el sorteo siguiente.</p>' +
+    '</section>';
   }
 
   function ball(n, extra) {
@@ -208,7 +287,7 @@
           '</div>' +
         '</aside>' +
       '</div>' +
-
+      prizePanel(last) +
       '<section class="panel panel-stars" aria-labelledby="stars-title">' +
         '<div class="panel-head">' +
           '<div>' +
@@ -903,7 +982,13 @@
     tail.forEach(function (d) {
       if (!d || !d.n || seen[d.n]) return;
       if (!Array.isArray(d.x) || d.x.length !== 6) return;
-      DATA.push({ n: d.n, d: d.d, x: d.x, c: d.c == null ? null : d.c });
+      DATA.push({
+        n: d.n,
+        d: d.d,
+        x: d.x,
+        c: d.c == null ? null : d.c,
+        p: Array.isArray(d.p) ? d.p : undefined
+      });
       seen[d.n] = 1;
       added++;
     });
